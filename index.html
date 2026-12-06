@@ -132,6 +132,26 @@ section.sec{min-height:100vh;padding:100px 24px 80px;display:flex;flex-direction
 @keyframes blinkDot{50%{opacity:.3}}
 .crt-led{position:absolute;bottom:10px;left:24px;width:8px;height:8px;border-radius:50%;background:#4effb4;box-shadow:0 0 10px #4effb4;z-index:4}
 
+/* ========== STEREOGRAM ========== */
+.stereo-sec{position:relative}
+.stereo-stage{position:relative;width:min(600px,90vw);aspect-ratio:1;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#04010d;box-shadow:0 40px 100px -20px rgba(255,78,205,.35),0 0 80px -10px rgba(78,231,255,.25);isolation:isolate}
+.stereo-glow{position:absolute;inset:-40px;z-index:0;pointer-events:none;background:radial-gradient(circle at 30% 30%,rgba(255,78,205,.35),transparent 55%),radial-gradient(circle at 70% 70%,rgba(78,231,255,.30),transparent 55%);filter:blur(40px);animation:stereoBreath 6s ease-in-out infinite}
+@keyframes stereoBreath{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+#stereoCanvas{position:relative;z-index:1;width:100%;height:100%;display:block;image-rendering:pixelated}
+.stereo-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;background:rgba(4,1,13,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .7s ease,visibility .7s}
+.stereo-overlay.hide{opacity:0;visibility:hidden}
+.stereo-step{display:flex;align-items:center;gap:14px;font-size:.88rem;color:var(--muted);max-width:320px;text-align:left;line-height:1.4}
+.stereo-step b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#fff;font-family:var(--display);font-size:.78rem;font-weight:600;box-shadow:0 0 18px rgba(255,78,205,.5)}
+.stereo-start{margin-top:14px;padding:13px 30px;border-radius:99px;border:none;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#fff;font-family:var(--body);font-weight:600;font-size:.85rem;letter-spacing:.05em;cursor:none;box-shadow:0 0 34px rgba(255,78,205,.55);transition:transform .3s,box-shadow .3s}
+.stereo-start:hover{transform:scale(1.06);box-shadow:0 0 50px rgba(255,78,205,.85)}
+.stereo-controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.stereo-btn{padding:12px 24px;border-radius:99px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--ink);font-family:var(--body);font-weight:500;font-size:.82rem;letter-spacing:.05em;cursor:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:all .3s cubic-bezier(.2,.9,.2,1)}
+.stereo-btn:hover{background:rgba(255,78,205,.22);border-color:var(--pink);transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(255,78,205,.5)}
+.stereo-btn.active{background:linear-gradient(135deg,var(--pink),var(--cyan));border-color:transparent;color:#fff}
+.stereo-hint{margin-top:20px;font-size:.8rem;color:var(--muted);max-width:420px;text-align:center;line-height:1.6}
+@media (hover:none){.stereo-start,.stereo-btn{cursor:pointer}}
+@media (max-width:600px){.stereo-stage{border-radius:22px}.stereo-step{font-size:.82rem}}
+
 /* ========== MESSAGE (typewriter) ========== */
 .typewriter{max-width:720px;text-align:left;padding:44px 40px 40px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border-radius:22px;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(20px);position:relative;box-shadow:0 30px 80px -30px rgba(255,78,205,.3);opacity:0;transform:translateY(40px);transition:all 1.2s cubic-bezier(.2,.9,.2,1)}
 .sec.visible .typewriter{opacity:1;transform:none}
@@ -309,10 +329,47 @@ section.sec{min-height:100vh;padding:100px 24px 80px;display:flex;flex-direction
     </div>
   </section>
 
+  <!-- STEREOGRAM -->
+  <section class="sec stereo-sec" id="stereogram">
+    <div class="sec-inner">
+      <div class="sec-num">04 — секрет</div>
+      <h2 class="sec-title">Спрятанное<br>измерение</h2>
+      <p class="sec-sub">
+        В этом узоре спрятано 3D-сердце. Обычные глаза видят шум.
+        Твои — могут увидеть больше.
+      </p>
+
+      <div class="content">
+        <div class="stereo-stage">
+          <div class="stereo-glow" aria-hidden="true"></div>
+          <canvas id="stereoCanvas"></canvas>
+
+          <div class="stereo-overlay" id="stereoOverlay">
+            <div class="stereo-step"><b>1</b><span>Поднеси телефон к самому носу</span></div>
+            <div class="stereo-step"><b>2</b><span>Расслабь взгляд — смотри «сквозь» экран</span></div>
+            <div class="stereo-step"><b>3</b><span>Медленно отводи телефон от лица</span></div>
+            <div class="stereo-step"><b>4</b><span>Сердце проявится в 3D</span></div>
+            <button class="stereo-start" id="stereoStart">Понятно, я готов(а) ✨</button>
+          </div>
+        </div>
+
+        <div class="stereo-controls">
+          <button class="stereo-btn" id="stereoRegen">🎲 Пересоздать узор</button>
+          <button class="stereo-btn" id="stereoDepth">👁 Показать глубину</button>
+        </div>
+
+        <p class="stereo-hint">
+          Не получается с первого раза? Это навык. Попробуй ещё, или нажми
+          «Пересоздать» — каждый узор уникален.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- MESSAGE (typewriter) -->
   <section class="sec" id="message">
     <div class="sec-inner">
-      <div class="sec-num">04 — для тебя</div>
+      <div class="sec-num">05 — для тебя</div>
       <h2 class="sec-title">Несколько слов<br>искренне</h2>
       <div class="content">
         <div class="typewriter">
@@ -326,7 +383,7 @@ section.sec{min-height:100vh;padding:100px 24px 80px;display:flex;flex-direction
   <!-- TRACKS (turntable) -->
   <section class="sec" id="tracks">
     <div class="sec-inner">
-      <div class="sec-num">05 — саундтрек</div>
+      <div class="sec-num">06 — саундтрек</div>
       <h2 class="sec-title">5 треков, что<br>звучат как ты</h2>
       <div class="content">
         <div class="turntable" id="turntable">
@@ -356,7 +413,7 @@ section.sec{min-height:100vh;padding:100px 24px 80px;display:flex;flex-direction
   <!-- WISH -->
   <section class="sec" id="wish">
     <div class="sec-inner">
-      <div class="sec-num">06 — загадай</div>
+      <div class="sec-num">07 — загадай</div>
       <h2 class="sec-title">Отправь желание<br>в космос</h2>
       <p class="sec-sub">Напиши желание — оно улетит к звёздам и останется там. Я покажу тебе его в финале.</p>
       <div class="content">
@@ -508,7 +565,6 @@ if (!CONFIG.name || !CONFIG.name.trim()) CONFIG.name = "Тебе";
         tw: Math.random() * Math.PI * 2
       }));
     } else {
-      // adapt particle count
       if (finalPts.length > particles.length){
         for (let i = particles.length; i < finalPts.length; i++){
           const p = finalPts[i];
@@ -700,7 +756,7 @@ if (!CONFIG.name || !CONFIG.name.trim()) CONFIG.name = "Тебе";
     dot.style.transform = `translate(${tx}px,${ty}px) translate(-50%,-50%)`;
     parts.push({ x: tx, y: ty, life: 1, r: 3 + Math.random()*3, color: Math.random()<.5?[255,78,205]:Math.random()<.5?[78,231,255]:[255,209,102] });
   });
-  document.querySelectorAll('a, button, .track, .gift, video, input, .photo-frame').forEach(el => {
+  document.querySelectorAll('a, button, .track, .gift, video, input, .photo-frame, .stereo-start, .stereo-btn').forEach(el => {
     el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
     el.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
   });
@@ -950,7 +1006,7 @@ if (!CONFIG.name || !CONFIG.name.trim()) CONFIG.name = "Тебе";
     }
   }
   document.addEventListener('click', e => {
-    if (e.target.closest('audio, video, .track, button, a, input, textarea, .gift, form')) return;
+    if (e.target.closest('audio, video, .track, button, a, input, textarea, .gift, form, canvas, .stereo-stage')) return;
     explode(e.clientX, e.clientY, 22, 1);
   });
   const finale = document.getElementById('finale');
@@ -969,7 +1025,7 @@ if (!CONFIG.name || !CONFIG.name.trim()) CONFIG.name = "Тебе";
    ============================================================ */
 (function(){
   document.addEventListener('click', e => {
-    if (e.target.closest('input, textarea, form button, .gift')) return;
+    if (e.target.closest('input, textarea, form button, .gift, .stereo-stage')) return;
     const r = document.createElement('div');
     r.className = 'ripple';
     r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
@@ -1029,6 +1085,208 @@ if (!CONFIG.name || !CONFIG.name.trim()) CONFIG.name = "Тебе";
       });
     } catch {}
   }, { once: true });
+})();
+
+/* ============================================================
+   15. STEREOGRAM — автостереограмма с 3D-сердцем
+   ============================================================ */
+(function(){
+  const canvas   = document.getElementById('stereoCanvas');
+  const overlay  = document.getElementById('stereoOverlay');
+  const startBtn = document.getElementById('stereoStart');
+  const regenBtn = document.getElementById('stereoRegen');
+  const depthBtn = document.getElementById('stereoDepth');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let W = 0, H = 0;
+  let showingDepth = false;
+  let depthCanvas  = null;
+  let stereoImage  = null;
+
+  // Неоновая палитра сайта
+  const NEON = [
+    [255, 78, 205],
+    [78, 231, 255],
+    [255, 209, 102],
+    [139, 92, 246],
+    [78, 255, 180]
+  ];
+
+  // ---------- Карта глубины (что спрятано) ----------
+  function drawDepth() {
+    if (!depthCanvas) depthCanvas = document.createElement('canvas');
+    depthCanvas.width  = W;
+    depthCanvas.height = H;
+    const d = depthCanvas.getContext('2d');
+
+    // Фон = далеко (чёрный)
+    d.fillStyle = '#000';
+    d.fillRect(0, 0, W, H);
+
+    const cx = W / 2, cy = H / 2;
+    const s  = Math.min(W, H) * 0.32;
+
+    // Звёздная пыль на разной глубине
+    for (let i = 0; i < 44; i++) {
+      const x  = Math.random() * W;
+      const y  = Math.random() * H;
+      const r  = 2 + Math.random() * 5;
+      const b  = 60 + Math.random() * 90;
+      const g  = d.createRadialGradient(x, y, 0, x, y, r * 4);
+      g.addColorStop(0,   `rgb(${b},${b},${b})`);
+      g.addColorStop(.45, `rgb(${b*.45|0},${b*.45|0},${b*.45|0})`);
+      g.addColorStop(1,   'rgba(0,0,0,0)');
+      d.fillStyle = g;
+      d.beginPath();
+      d.arc(x, y, r * 4, 0, Math.PI * 2);
+      d.fill();
+    }
+
+    // Большое сердце
+    d.save();
+    d.translate(cx, cy);
+
+    d.beginPath();
+    d.moveTo(0, s * 0.4);
+    d.bezierCurveTo(-s * 1.0, -s * 0.3, -s * 1.0, -s * 1.2, 0, -s * 0.6);
+    d.bezierCurveTo( s * 1.0, -s * 1.2,  s * 1.0, -s * 0.3, 0,  s * 0.4);
+    d.closePath();
+
+    // Купол: центр — очень близко, края — ближе фона
+    const hg = d.createRadialGradient(0, -s * 0.2, 0, 0, 0, s * 1.25);
+    hg.addColorStop(0,   '#ffffff');
+    hg.addColorStop(0.5, '#c0c0c0');
+    hg.addColorStop(1,   '#707070');
+    d.fillStyle = hg;
+    d.fill();
+
+    // Блик — самая близкая точка
+    d.beginPath();
+    d.ellipse(-s * 0.28, -s * 0.42, s * 0.13, s * 0.09, -0.35, 0, Math.PI * 2);
+    const hl = d.createRadialGradient(
+      -s * 0.28, -s * 0.42, 0,
+      -s * 0.28, -s * 0.42, s * 0.13
+    );
+    hl.addColorStop(0, '#ffffff');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    d.fillStyle = hl;
+    d.fill();
+
+    d.restore();
+  }
+
+  // ---------- Генерация автостереограммы ----------
+  function generate() {
+    if (!depthCanvas) drawDepth();
+    const dData = depthCanvas.getContext('2d')
+      .getImageData(0, 0, W, H).data;
+
+    const img  = ctx.createImageData(W, H);
+    const out  = img.data;
+
+    // 1) Шум-паттерн из неоновых точек
+    for (let i = 0; i < W * H; i++) {
+      const c = NEON[(Math.random() * NEON.length) | 0];
+      const v = 0.45 + Math.random() * 0.55;
+      out[i*4]     = c[0] * v;
+      out[i*4 + 1] = c[1] * v;
+      out[i*4 + 2] = c[2] * v;
+      out[i*4 + 3] = 255;
+    }
+
+    // 2) Период повторения
+    const maxSep = Math.round(
+      Math.min(110, Math.max(40, W * 0.10))
+    );
+    const same = new Int32Array(W);
+
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+
+      // сброс
+      for (let x = 0; x < W; x++) same[x] = x;
+
+      // связываем x ↔ x + sep
+      for (let x = 0; x < W; x++) {
+        const z    = dData[(row + x) * 4] / 255;
+        const sep  = Math.round(maxSep * (1 - z));
+        const tgt  = x + sep;
+        if (tgt < W && same[x] === x) same[x] = tgt;
+      }
+
+      // разрешаем справа налево
+      for (let x = W - 1; x >= 0; x--) {
+        const src = same[x];
+        if (src !== x) {
+          const di = (row + x)   * 4;
+          const si = (row + src) * 4;
+          out[di]     = out[si];
+          out[di + 1] = out[si + 1];
+          out[di + 2] = out[si + 2];
+        }
+      }
+    }
+
+    stereoImage = img;
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // ---------- Показать карту глубины ----------
+  function showDepth(on) {
+    showingDepth = on;
+    ctx.clearRect(0, 0, W, H);
+    if (on) {
+      ctx.drawImage(depthCanvas, 0, 0);
+      depthBtn.textContent = '👁 Вернуть узор';
+      depthBtn.classList.add('active');
+    } else {
+      if (stereoImage) ctx.putImageData(stereoImage, 0, 0);
+      depthBtn.textContent = '👁 Показать глубину';
+      depthBtn.classList.remove('active');
+    }
+  }
+
+  // ---------- Размеры ----------
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const w = Math.round(r.width);
+    const h = Math.round(r.height);
+    if (w < 60 || h < 60) return;
+    W = w; H = h;
+    canvas.width  = W;
+    canvas.height = H;
+    drawDepth();
+    generate();
+    if (showingDepth) showDepth(true);
+  }
+
+  function debounce(fn, ms) {
+    let t;
+    return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+  }
+
+  // ---------- Старт ----------
+  setTimeout(resize, 250);
+  window.addEventListener('resize', debounce(resize, 300));
+
+  // ---------- Взаимодействие ----------
+  startBtn.addEventListener('click', () => overlay.classList.add('hide'));
+
+  regenBtn.addEventListener('click', () => {
+    if (showingDepth) showDepth(false);
+    generate();
+    canvas.animate(
+      [{ filter: 'brightness(1.4)' }, { filter: 'brightness(1)' }],
+      { duration: 400, easing: 'ease-out' }
+    );
+  });
+
+  depthBtn.addEventListener('click', () => showDepth(!showingDepth));
+
+  new IntersectionObserver((es) => {
+    es.forEach(e => { if (!e.isIntersecting) overlay.classList.add('hide'); });
+  }, { threshold: 0 }).observe(canvas);
 })();
 </script>
 </body>
